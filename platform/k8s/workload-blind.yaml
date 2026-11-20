@@ -1,0 +1,56 @@
+# The demo as one wasmCloud workload (wasmCloud v2.12.2): router + app-a.
+# BLIND build: no telemetry inside the components.
+#
+#   kubectl apply -f platform/k8s/workload-blind.yaml
+#
+# The runtime-operator schedules it onto the `wash host` in host group "sreday".
+# The host pulls both components from the local OCI registry and links them
+# in-process: the router's import labeled `app-a` resolves to app-a below.
+apiVersion: runtime.wasmcloud.dev/v1alpha1
+kind: WorkloadDeployment
+metadata:
+  name: sreday-demo
+  namespace: default
+spec:
+  replicas: 1
+  template:
+    spec:
+      hostSelector:
+        hostgroup: sreday
+
+      components:
+        # Entry point: exports wasi:http/incoming-handler.
+        - name: router
+          image: localhost:5001/sreday/router:blind
+          imagePullPolicy: Always
+          localResources:
+            allowedHosts: []                 # no egress
+
+        - name: app-a                        # renders invoices via its PDF vendor
+          image: localhost:5001/sreday/app-a:blind
+          imagePullPolicy: Always
+          localResources:
+            config:
+              # The vendor mock, published on the Docker bridge address of this machine.
+              # (host.wasmcloud.internal only works for raw wasi:sockets in 2.12.2,
+              # not for outgoing wasi:http.)
+              vendor_url: http://172.17.0.1:8080/invoices
+            allowedHosts: ["172.17.0.1"]
+
+      hostInterfaces:
+        # HTTP ingress. The host routes by Host header: use localhost:8000.
+        - namespace: wasi
+          package: http
+          interfaces: [incoming-handler]
+          config:
+            host: localhost
+
+        # app-a's bucket in the host's data NATS (JetStream KV).
+        - namespace: wasi
+          package: keyvalue
+          interfaces: [store, atomics]
+
+        # Values from localResources.config above.
+        - namespace: wasi
+          package: config
+          interfaces: [store]

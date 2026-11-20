@@ -1,0 +1,4 @@
+components/target/
+components/build/
+__pycache__/
+wash.log

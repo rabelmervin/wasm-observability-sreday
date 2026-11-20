@@ -1,0 +1,10 @@
+package demo:otel@0.1.0;
+
+/// What the shared OpenTelemetry bridge needs from the host. Every component that
+/// depends on the `otel` crate gets these imports merged into its own world when
+/// it is linked, so components don't list them themselves.
+world bridge {
+  import wasi:otel/types@0.2.0-rc.2;
+  import wasi:otel/tracing@0.2.0-rc.2;
+  import wasi:otel/logs@0.2.0-rc.2;
+}

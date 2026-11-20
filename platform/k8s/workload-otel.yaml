@@ -1,0 +1,63 @@
+# The demo as one wasmCloud workload (wasmCloud v2.12.2): router + app-a.
+# OTEL build: both components send spans and logs through wasi:otel.
+# Differences from workload-blind.yaml: the :otel image tags and the wasi:otel
+# host interface at the bottom.
+#
+#   kubectl apply -f platform/k8s/workload-otel.yaml
+#
+# The runtime-operator schedules it onto the `wash host` in host group "sreday".
+# The host pulls both components from the local OCI registry and links them
+# in-process: the router's import labeled `app-a` resolves to app-a below.
+apiVersion: runtime.wasmcloud.dev/v1alpha1
+kind: WorkloadDeployment
+metadata:
+  name: sreday-demo
+  namespace: default
+spec:
+  replicas: 1
+  template:
+    spec:
+      hostSelector:
+        hostgroup: sreday
+
+      components:
+        # Entry point: exports wasi:http/incoming-handler.
+        - name: router
+          image: localhost:5001/sreday/router:otel
+          imagePullPolicy: Always
+          localResources:
+            allowedHosts: []                 # no egress
+
+        - name: app-a                        # renders invoices via its PDF vendor
+          image: localhost:5001/sreday/app-a:otel
+          imagePullPolicy: Always
+          localResources:
+            config:
+              # The vendor mock, published on the Docker bridge address of this machine.
+              # (host.wasmcloud.internal only works for raw wasi:sockets in 2.12.2,
+              # not for outgoing wasi:http.)
+              vendor_url: http://172.17.0.1:8080/invoices
+            allowedHosts: ["172.17.0.1"]
+
+      hostInterfaces:
+        # HTTP ingress. The host routes by Host header: use localhost:8000.
+        - namespace: wasi
+          package: http
+          interfaces: [incoming-handler]
+          config:
+            host: localhost
+
+        # app-a's bucket in the host's data NATS (JetStream KV).
+        - namespace: wasi
+          package: keyvalue
+          interfaces: [store, atomics]
+
+        # Values from localResources.config above.
+        - namespace: wasi
+          package: config
+          interfaces: [store]
+
+        # Spans and logs from inside the components. Enabled by `wash host --wasi-otel`.
+        - namespace: wasi
+          package: otel
+          interfaces: [types, tracing, logs]

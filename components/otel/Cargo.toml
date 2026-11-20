@@ -1,0 +1,13 @@
+[package]
+name = "otel"
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+
+[dependencies]
+wit-bindgen.workspace = true
+# The official OpenTelemetry Rust SDK. No exporter crate and no async runtime:
+# finished spans/logs are handed to the host through wasi:otel, and the host
+# batches and exports OTLP.
+opentelemetry = { version = "0.31", default-features = false, features = ["trace", "logs"] }
+opentelemetry_sdk = { version = "0.31", default-features = false, features = ["trace", "logs"] }

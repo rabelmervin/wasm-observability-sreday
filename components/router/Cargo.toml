@@ -1,0 +1,19 @@
+[package]
+name = "router"
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[features]
+# Off: a blind component, no wasi:otel imports at all.
+# On:  OpenTelemetry SDK -> wasi:otel through the shared `otel` crate.
+otel = ["dep:otel", "dep:opentelemetry"]
+
+[dependencies]
+wit-bindgen.workspace = true
+wstd.workspace = true
+otel = { workspace = true, optional = true }
+opentelemetry = { workspace = true, optional = true }
