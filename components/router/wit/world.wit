@@ -1,0 +1,11 @@
+package demo:router@0.1.0;
+
+/// The entry point. Calls app-a in-process (separate sandbox, separate memory):
+/// wasmCloud v2 links the import labeled `app-a` to the component named app-a.
+///
+/// wasi:http/incoming-handler is exported via wstd's #[http_server] macro, so it
+/// does not appear here. The `otel` build also gets the wasi:otel imports from
+/// the shared `otel` crate (components/otel/wit/world.wit).
+world router {
+  import app-a: demo:tenant/handler@0.1.0;
+}

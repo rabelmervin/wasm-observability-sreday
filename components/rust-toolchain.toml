@@ -1,0 +1,6 @@
+# Pin the Rust toolchain: wit-bindgen 0.60 needs the wasm-component-ld that ships
+# with this Rust (older toolchains fail with "invalid leading byte ... encoded world").
+# rustup installs it (and the wasm32-wasip2 target) on the first cargo/wash build.
+[toolchain]
+channel = "1.100.0"
+targets = ["wasm32-wasip2"]

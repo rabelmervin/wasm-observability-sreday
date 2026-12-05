@@ -1,0 +1,15 @@
+# Metrics arrive via OTLP push from the collector (--web.enable-otlp-receiver).
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+otlp:
+  promote_resource_attributes:
+    - service.name
+    - deployment.environment
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+

@@ -1,0 +1,13 @@
+package demo:app-a@0.1.0;
+
+/// app-a renders an invoice: a counter in keyvalue, then a POST to its PDF vendor
+/// (outgoing HTTP via wstd; the vendor URL comes from wasi:config).
+///
+/// The `otel` build also gets the wasi:otel imports from the shared `otel` crate
+/// (components/otel/wit/world.wit).
+world app-a {
+  import wasi:keyvalue/store@0.2.0-draft;
+  import wasi:keyvalue/atomics@0.2.0-draft;
+  import wasi:config/store@0.2.0-rc.1;
+  export demo:tenant/handler@0.1.0;
+}

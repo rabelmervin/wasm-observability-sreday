@@ -1,0 +1,8 @@
+# wash build (run inside this folder: wash build --skip-fetch)
+# Builds the router twice into the shared cache components/target/ and copies
+# each finished component to components/build/:
+#   router-blind.wasm   no telemetry
+#   router-otel.wasm    --features otel (OpenTelemetry SDK -> wasi:otel)
+build:
+  command: sh -c "mkdir -p ../build && cargo build --target wasm32-wasip2 --release && cp ../target/wasm32-wasip2/release/router.wasm ../build/router-blind.wasm && cargo build --target wasm32-wasip2 --release --features otel && cp ../target/wasm32-wasip2/release/router.wasm ../build/router-otel.wasm"
+  component_path: ../build/router-otel.wasm

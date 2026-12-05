@@ -1,0 +1,22 @@
+/// The contract between the router and app-a.
+package demo:tenant@0.1.0;
+
+interface handler {
+  record invocation {
+    /// Raw JSON request body.
+    body: list<u8>,
+    /// Demo fault from the URL (?fail=error|slow|panic), "" when none.
+    fail: string,
+    /// W3C traceparent of the router's span ("" in the blind build).
+    /// Component-to-component calls are in-process, so nothing carries trace
+    /// context for us: we pass it explicitly.
+    traceparent: string,
+  }
+
+  record reply {
+    status: u16,
+    body: list<u8>,
+  }
+
+  handle: func(inv: invocation) -> reply;
+}

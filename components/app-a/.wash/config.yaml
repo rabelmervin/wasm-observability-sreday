@@ -1,0 +1,8 @@
+# wash build (run inside this folder: wash build --skip-fetch)
+# Builds app-a twice into the shared cache components/target/ and copies
+# each finished component to components/build/:
+#   app-a-blind.wasm   no telemetry
+#   app-a-otel.wasm    --features otel (OpenTelemetry SDK -> wasi:otel)
+build:
+  command: sh -c "mkdir -p ../build && cargo build --target wasm32-wasip2 --release && cp ../target/wasm32-wasip2/release/app_a.wasm ../build/app-a-blind.wasm && cargo build --target wasm32-wasip2 --release --features otel && cp ../target/wasm32-wasip2/release/app_a.wasm ../build/app-a-otel.wasm"
+  component_path: ../build/app-a-otel.wasm
